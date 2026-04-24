@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mes Projets</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0c;
+  --surface: #141414;
+  --surface2: #1c1c1c;
+  --surface3: #242424;
+  --border: #2a2a2a;
+  --border2: #333;
+  --accent: #f5a623;
+  --accent-dim: rgba(245,166,35,0.12);
+  --red: #e8472a;
+  --red-dim: rgba(232,71,42,0.12);
+  --green: #4caf50;
+  --text: #e8e4dc;
+  --text2: #a8a4a0;
+  --muted: #555;
+  --done: #444;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* ── GRID BACKGROUND ── */
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ── VIEWS ── */
+.view { position:relative; z-index:1; display:none; }
+.view.active { display:block; }
+
+/* ══════════════════════════════════
+   PROJECTS LIST VIEW
+══════════════════════════════════ */
+.projects-header {
+  padding: 28px 18px 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.projects-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.6rem;
+  letter-spacing: 4px;
+  color: var(--text);
+  line-height: 1;
+}
+.projects-title span { color: var(--accent); }
+.projects-subtitle {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+.btn-new-project {
+  background: var(--accent);
+  border: none;
+  color: #0c0c0c;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 2px;
+  padding: 10px 18px;
+  cursor: pointer;
+  clip-path: polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  transition: opacity .15s;
+  white-space: nowrap;
+}
+.btn-new-project:hover { opacity:.85; }
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding: 0 14px;
+}
+@media(min-width:600px) { .projects-grid { grid-template-columns: 1fr 1fr; } }
+
+.project-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  position: relative;
+  animation: fadeUp .25s ease;
+}
+.project-card:hover { background: var(--surface2); border-left-color: var(--accent); }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+.project-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.project-emoji { font-size: 1.8rem; line-height: 1; }
+.project-info { flex:1; min-width:0; }
+.project-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.project-desc {
+  font-size: 0.75rem;
+  color: var(--text2);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.project-card-actions {
+  position: absolute;
+  top: 12px; right: 12px;
+  display: flex; gap: 4px;
+}
+.btn-icon {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 0.85rem; padding: 4px 5px;
+  transition: color .15s; line-height:1;
+}
+.btn-icon:hover { color: var(--red); }
+
+.project-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+}
+.stat-pill .val { color: var(--accent); font-weight: 500; }
+.stat-pill .lbl { color: var(--muted); }
+
+.project-progress-bar {
+  height: 2px;
+  background: var(--border);
+  margin-top: 12px;
+  overflow: hidden;
+}
+.project-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--red));
+  transition: width .4s ease;
+}
+
+.empty-projects {
+  text-align: center;
+  padding: 70px 20px;
+  font-family: 'DM Mono', monospace;
+  color: var(--muted);
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+}
+.empty-projects .big { font-size: 3rem; margin-bottom: 14px; }
+
+/* ══════════════════════════════════
+   PROJECT DETAIL VIEW
+══════════════════════════════════ */
+.detail-header {
+  position: sticky;
+  top: 0; z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.btn-back {
+  background: none; border: 1px solid var(--border);
+  color: var(--text2); font-family: 'DM Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 1px; padding: 6px 12px;
+  cursor: pointer; transition: all .15s; white-space:nowrap;
+}
+.btn-back:hover { border-color: var(--accent); color: var(--accent); }
+.detail-title {
+  display: flex; align-items: center; gap: 10px; flex:1; min-width:0;
+}
+.detail-emoji { font-size: 1.4rem; }
+.detail-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem; letter-spacing: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.detail-header-right {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+}
+.detail-budget-total {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem; letter-spacing: 1px; color: var(--accent);
+}
+.detail-progress-line {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem; color: var(--muted); letter-spacing: 1px;
+}
+.detail-progress-strip {
+  height: 2px; background: var(--border);
+}
+.detail-progress-strip-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--red));
+  transition: width .4s;
+}
+
+/* Detail controls */
+.detail-controls {
+  padding: 10px 14px;
+  display: flex; gap: 6px; align-items: center;
+}
+.btn-add-section {
+  background: var(--surface2); border: 1px solid var(--border2);
+  color: var(--text2); font-family: 'DM Mono', monospace;
+  font-size: 0.62rem; letter-spacing: 1px; padding: 6px 11px;
+  cursor: pointer; transition: all .15s; margin-right: auto;
+}
+.btn-add-section:hover { border-color: var(--accent); color: var(--accent); }
+.filter-tab {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 1px;
+  padding: 5px 9px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); cursor: pointer;
+  transition: all .15s;
+}
+.filter-tab.active { border-color: var(--accent); color: var(--accent); }
+
+/* Sections */
+.sections-container { padding: 0 12px; display:flex; flex-direction:column; gap:10px; }
+
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border2);
+  overflow: hidden;
+  transition: border-left-color .2s;
+}
+.section-card:hover { border-left-color: var(--accent); }
+.section-card.collapsed .item-list,
+.section-card.collapsed .section-total-row,
+.section-card.collapsed .add-item-row { display:none; }
+
+.section-header {
+  display: flex; align-items: center; padding: 11px 13px;
+  gap: 10px; cursor: pointer; user-select: none;
+}
+.section-icon { font-size: 1.1rem; min-width: 24px; text-align: center; }
+.section-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1rem; letter-spacing: 2px; flex:1;
+}
+.section-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.58rem; color: var(--muted);
+  display: flex; flex-direction:column; align-items:flex-end; gap:3px;
+}
+.section-prog-mini { width:48px; height:2px; background:var(--border); overflow:hidden; }
+.section-prog-fill { height:100%; background:var(--accent); transition:width .3s; }
+.section-cost { font-family:'Bebas Neue',sans-serif; font-size:0.9rem; letter-spacing:1px; color:var(--accent); margin-right:4px; }
+.chevron { color:var(--muted); font-size:0.7rem; transition:transform .2s; }
+.section-card:not(.collapsed) .chevron { transform:rotate(180deg); }
+.btn-del-section { background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.8rem;padding:3px 5px;transition:color .15s; }
+.btn-del-section:hover { color:var(--red); }
+
+/* Items */
+.item-list { padding: 0 13px 4px; }
+.item-row {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 9px 0; border-bottom: 1px solid var(--border);
+}
+.item-row:last-child { border-bottom: none; }
+.item-check {
+  width:18px; height:18px; min-width:18px;
+  border: 1.5px solid var(--muted); background: transparent;
+  cursor: pointer; display:flex; align-items:center; justify-content:center;
+  margin-top:2px; transition: all .15s;
+}
+.item-check:hover { border-color: var(--accent); }
+.item-check.checked { background: var(--accent); border-color: var(--accent); }
+.item-check.checked::after { content:'✓'; font-size:0.68rem; color:#0c0c0c; font-weight:700; }
+.item-content { flex:1; min-width:0; }
+.item-name { font-size:0.88rem; font-weight:500; line-height:1.4; word-break:break-word; }
+.item-name.done { text-decoration:line-through; color:var(--done); }
+.item-sub { display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:wrap; }
+.item-qty { font-family:'DM Mono',monospace; font-size:0.63rem; color:var(--muted); }
+.item-note { font-size:0.7rem; color:var(--muted); font-style:italic; margin-top:2px; }
+.item-link {
+  display:inline-flex; align-items:center; gap:3px; margin-top:3px;
+  font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--accent);
+  text-decoration:none; letter-spacing:.5px; border-bottom:1px solid transparent;
+  transition:border-color .15s;
+}
+.item-link:hover { border-bottom-color:var(--accent); }
+.prio-tag { font-size:0.57rem; padding:1px 5px; font-family:'DM Mono',monospace; letter-spacing:1px; }
+.prio-high { background:var(--red-dim); color:var(--red); }
+.prio-med  { background:var(--accent-dim); color:var(--accent); }
+.prio-low  { background:rgba(255,255,255,0.04); color:var(--muted); }
+.item-total {
+  font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:1px;
+  color:var(--text); white-space:nowrap; min-width:52px; text-align:right;
+}
+.item-total.zero { color:var(--muted); font-size:0.68rem; font-family:'DM Mono',monospace; letter-spacing:0; }
+.item-actions { display:flex; flex-direction:column; gap:2px; margin-left:2px; }
+
+.section-total-row {
+  display:flex; justify-content:flex-end; align-items:center; gap:8px;
+  padding:7px 13px 5px; border-top:1px solid var(--border);
+}
+.section-total-label { font-family:'DM Mono',monospace; font-size:0.57rem; letter-spacing:2px; color:var(--muted); }
+.section-total-val { font-family:'Bebas Neue',sans-serif; font-size:1.05rem; letter-spacing:2px; color:var(--accent); }
+
+.add-item-row { padding:8px 13px 11px; display:flex; gap:6px; align-items:center; }
+.quick-input {
+  flex:1; background:var(--surface2); border:1px solid var(--border);
+  color:var(--text); font-family:'DM Sans',sans-serif;
+  font-size:0.82rem; padding:7px 10px; outline:none;
+  transition:border-color .15s;
+}
+.quick-input:focus { border-color:var(--accent); }
+.quick-input::placeholder { color:var(--muted); }
+.btn-detail {
+  background:var(--surface2); border:1px solid var(--accent);
+  color:var(--accent); font-family:'Bebas Neue',sans-serif;
+  font-size:0.88rem; padding:7px 11px; letter-spacing:1px;
+  cursor:pointer; transition:all .15s; white-space:nowrap;
+}
+.btn-detail:hover { background:var(--accent); color:#0c0c0c; }
+
+.empty-section { padding:12px 0; font-family:'DM Mono',monospace; font-size:0.6rem; color:var(--muted); letter-spacing:1px; }
+
+/* ══════════════════════════════════
+   MODALS
+══════════════════════════════════ */
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.82); z-index:200;
+  align-items:flex-end; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--surface); border-top:2px solid var(--accent);
+  padding:22px 18px 28px; width:100%; max-width:520px;
+  animation: slideUp .22s ease; max-height:92vh; overflow-y:auto;
+}
+@keyframes slideUp { from{transform:translateY(24px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal h2 { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; letter-spacing:3px; color:var(--accent); margin-bottom:16px; }
+.form-row { margin-bottom:11px; }
+.form-label { font-family:'DM Mono',monospace; font-size:0.57rem; letter-spacing:2px; color:var(--muted); display:block; margin-bottom:4px; text-transform:uppercase; }
+.form-input, .form-textarea {
+  width:100%; background:var(--surface2); border:1px solid var(--border);
+  color:var(--text); font-family:'DM Sans',sans-serif;
+  font-size:0.85rem; padding:8px 11px; outline:none; transition:border-color .15s;
+}
+.form-input:focus,.form-textarea:focus { border-color:var(--accent); }
+.form-textarea { resize:vertical; min-height:50px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+.prio-row { display:flex; flex-direction:column; gap:4px; }
+.prio-btn {
+  padding:6px 4px; font-family:'DM Mono',monospace; font-size:0.58rem;
+  letter-spacing:1px; border:1px solid var(--border); background:transparent;
+  color:var(--muted); cursor:pointer; transition:all .15s; text-align:center;
+}
+.prio-btn.sel-high { border-color:var(--red); color:var(--red); background:var(--red-dim); }
+.prio-btn.sel-med  { border-color:var(--accent); color:var(--accent); background:var(--accent-dim); }
+.prio-btn.sel-low  { border-color:var(--muted); color:var(--text); background:rgba(255,255,255,0.04); }
+.total-preview {
+  background:var(--surface2); border:1px solid var(--border);
+  padding:10px 14px; margin-top:10px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.total-preview-lbl { font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:2px; color:var(--muted); }
+.total-preview-val { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; letter-spacing:2px; color:var(--accent); }
+.modal-actions { display:flex; gap:8px; margin-top:18px; justify-content:flex-end; }
+.btn-cancel {
+  background:none; border:1px solid var(--border); color:var(--muted);
+  font-family:'DM Mono',monospace; font-size:0.7rem; padding:9px 16px;
+  cursor:pointer; letter-spacing:1px; transition:all .15s;
+}
+.btn-cancel:hover { color:var(--text); border-color:var(--muted); }
+.btn-confirm {
+  background:var(--accent); border:none; color:#0c0c0c;
+  font-family:'Bebas Neue',sans-serif; font-size:1rem;
+  letter-spacing:2px; padding:9px 24px; cursor:pointer; transition:opacity .15s;
+}
+.btn-confirm:hover { opacity:.85; }
+
+/* Emoji picker */
+.emoji-grid { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
+.emoji-btn {
+  background:var(--surface2); border:1px solid var(--border);
+  font-size:1.15rem; width:38px; height:38px; cursor:pointer;
+  transition:all .15s; display:flex; align-items:center; justify-content:center;
+}
+.emoji-btn:hover { border-color:var(--muted); }
+.emoji-btn.selected { border-color:var(--accent); background:var(--accent-dim); }
+
+/* URL fetch row */
+.url-row { display:flex; gap:7px; align-items:stretch; }
+.url-input { flex:1; }
+.btn-fetch {
+  background:var(--surface2); border:1px solid var(--accent); color:var(--accent);
+  font-family:'Bebas Neue',sans-serif; font-size:0.85rem; padding:0 12px;
+  letter-spacing:1px; cursor:pointer; white-space:nowrap; transition:all .15s;
+}
+.btn-fetch:hover { background:var(--accent); color:#0c0c0c; }
+.fetch-status { font-family:'DM Mono',monospace; font-size:0.59rem; margin-top:5px; letter-spacing:1px; min-height:14px; color:var(--muted); }
+
+/* Project modal sections list */
+.section-mgr-list { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+.section-mgr-item { display:flex; align-items:center; gap:10px; padding:8px 11px; background:var(--surface2); border:1px solid var(--border); }
+.section-mgr-name { flex:1; font-size:0.87rem; font-weight:500; }
+.section-mgr-count { font-family:'DM Mono',monospace; font-size:0.58rem; color:var(--muted); }
+
+  /* ── CONFETTIS ── */
+  #confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:500; }
+
+  /* ── MODAL RÉCAP ── */
+  #modal-complete { z-index:600; }
+  .complete-modal {
+    background: var(--surface); border-top: 3px solid var(--accent);
+    padding: 32px 24px 28px; width:100%; max-width:420px;
+    text-align:center; animation: slideUp .3s ease;
+  }
+  .complete-trophy { font-size:3.5rem; margin-bottom:10px; animation:trophyPop .5s cubic-bezier(.36,.07,.19,.97) .2s both; }
+  @keyframes trophyPop { 0%{transform:scale(0) rotate(-15deg)} 70%{transform:scale(1.2) rotate(5deg)} 100%{transform:scale(1) rotate(0)} }
+  .complete-title { font-family:'Bebas Neue',sans-serif; font-size:1.8rem; letter-spacing:4px; color:var(--accent); margin-bottom:4px; }
+  .complete-sub { font-family:'DM Mono',monospace; font-size:0.65rem; letter-spacing:2px; color:var(--muted); margin-bottom:24px; }
+  .recap-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
+  .recap-card { background:var(--surface2); border:1px solid var(--border); padding:14px 10px; }
+  .recap-card .rc-val { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; letter-spacing:2px; color:var(--accent); line-height:1; }
+  .recap-card .rc-lbl { font-family:'DM Mono',monospace; font-size:0.55rem; letter-spacing:2px; color:var(--muted); margin-top:4px; }
+  .recap-items { background:var(--surface2); border:1px solid var(--border); padding:12px 14px; margin-bottom:20px; text-align:left; }
+  .recap-items-title { font-family:'DM Mono',monospace; font-size:0.58rem; letter-spacing:2px; color:var(--muted); margin-bottom:10px; }
+  .recap-section-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); font-size:0.82rem; }
+  .recap-section-row:last-child { border-bottom:none; }
+  .recap-section-name { display:flex; align-items:center; gap:6px; }
+  .recap-section-cost { font-family:'DM Mono',monospace; font-size:0.68rem; color:var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ══ VIEW : LISTE DES PROJETS ══ -->
+<div class="view active" id="view-projects">
+  <div class="projects-header">
+    <div>
+      <div class="projects-title">MES<span> PROJETS</span></div>
+      <div class="projects-subtitle" id="proj-subtitle">0 PROJET</div>
+    </div>
+    <button class="btn-new-project" onclick="openNewProject()">+ NOUVEAU</button>
+  </div>
+  <div class="projects-grid" id="projects-grid"></div>
+</div>
+
+<!-- ══ VIEW : DÉTAIL PROJET ══ -->
+<div class="view" id="view-detail">
+  <div class="detail-header">
+    <button class="btn-back" onclick="goBack()">← PROJETS</button>
+    <div class="detail-title">
+      <span class="detail-emoji" id="d-emoji"></span>
+      <span class="detail-name" id="d-name"></span>
+    </div>
+    <div class="detail-header-right">
+      <div class="detail-budget-total" id="d-budget">0,00 €</div>
+      <div class="detail-progress-line" id="d-progress">0/0 articles</div>
+    </div>
+  </div>
+  <div class="detail-progress-strip"><div class="detail-progress-strip-fill" id="d-pbar" style="width:0%"></div></div>
+
+  <div class="detail-controls">
+    <button class="btn-add-section" onclick="openSectionModal()">+ SECTION</button>
+    <button class="filter-tab active" onclick="setFilter('all',this)">TOUT</button>
+    <button class="filter-tab" onclick="setFilter('todo',this)">À FAIRE</button>
+    <button class="filter-tab" onclick="setFilter('done',this)">FAIT</button>
+  </div>
+
+  <div class="sections-container" id="sections-container"></div>
+</div>
+
+<!-- ══ MODAL : NOUVEAU PROJET ══ -->
+<div class="modal-overlay" id="modal-project">
+  <div class="modal">
+    <h2 id="mp-title">NOUVEAU PROJET</h2>
+    <div class="form-row">
+      <label class="form-label">Nom du projet *</label>
+      <input class="form-input" id="mp-name" placeholder="ex : CB500X, Rénovation salon, Cuisine…" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="mp-desc" placeholder="ex : Entretien moto, Peinture plafond…" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Emoji</label>
+      <div class="emoji-grid" id="mp-emoji-picker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-project')">ANNULER</button>
+      <button class="btn-confirm" onclick="saveProject()">CRÉER</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL : NOUVELLE SECTION ══ -->
+<div class="modal-overlay" id="modal-section">
+  <div class="modal">
+    <h2>NOUVELLE SECTION</h2>
+    <div class="form-row">
+      <label class="form-label">Nom *</label>
+      <input class="form-input" id="ms-name" placeholder="ex : Pièces mécaniques, Peinture, Outillage…" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Icône</label>
+      <div class="emoji-grid" id="ms-emoji-picker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-section')">ANNULER</button>
+      <button class="btn-confirm" onclick="saveSection()">CRÉER</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL : ARTICLE ══ -->
+<div class="modal-overlay" id="modal-item">
+  <div class="modal">
+    <h2 id="mi-title">NOUVEL ARTICLE</h2>
+    <div class="form-row">
+      <label class="form-label">Désignation *</label>
+      <input class="form-input" id="mi-name" placeholder="ex : Filtre à huile, Ampoule LED E27…" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Lien produit (URL)</label>
+      <div class="url-row">
+        <input class="form-input url-input" id="mi-url" type="url" placeholder="https://…" />
+        <button class="btn-fetch" id="btn-fetch" onclick="fetchProduct()">🔍 AUTO</button>
+      </div>
+      <div class="fetch-status" id="fetch-status"></div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Note</label>
+      <textarea class="form-textarea" id="mi-note" placeholder="Référence, couleur, où acheter…" rows="2"></textarea>
+    </div>
+    <div class="grid-3">
+      <div class="form-row">
+        <label class="form-label">Quantité</label>
+        <input class="form-input" id="mi-qty" type="number" min="1" value="1" oninput="updatePreview()" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Prix unitaire €</label>
+        <input class="form-input" id="mi-price" type="number" min="0" step="0.01" placeholder="0,00" oninput="updatePreview()" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Priorité</label>
+        <div class="prio-row">
+          <button class="prio-btn" id="prio-high" onclick="selectPrio('high')">🔴 URGENT</button>
+          <button class="prio-btn sel-med" id="prio-med" onclick="selectPrio('med')">🟡 NORMAL</button>
+          <button class="prio-btn" id="prio-low" onclick="selectPrio('low')">🟢 + TARD</button>
+        </div>
+      </div>
+    </div>
+    <div class="total-preview">
+      <span class="total-preview-lbl">TOTAL ARTICLE</span>
+      <span class="total-preview-val" id="preview-total">—</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-item')">ANNULER</button>
+      <button class="btn-confirm" onclick="saveItem()">ENREGISTRER</button>
+    </div>
+  </div>
+</div>
+
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="modal-overlay" id="modal-complete">
+  <div class="complete-modal">
+    <div class="complete-trophy">🏆</div>
+    <div class="complete-title">PROJET TERMINÉ !</div>
+    <div class="complete-sub" id="rc-project-name"></div>
+    <div class="recap-grid">
+      <div class="recap-card"><div class="rc-val" id="rc-duration">—</div><div class="rc-lbl">DURÉE DU PROJET</div></div>
+      <div class="recap-card"><div class="rc-val" id="rc-articles">—</div><div class="rc-lbl">ARTICLES COCHÉS</div></div>
+      <div class="recap-card"><div class="rc-val" id="rc-budget">—</div><div class="rc-lbl">BUDGET DÉPENSÉ</div></div>
+      <div class="recap-card"><div class="rc-val" id="rc-sections">—</div><div class="rc-lbl">SECTIONS</div></div>
+    </div>
+    <div class="recap-items">
+      <div class="recap-items-title">DÉTAIL PAR SECTION</div>
+      <div id="rc-sections-list"></div>
+    </div>
+    <button class="btn-confirm" style="width:100%" onclick="closeModal('modal-complete')">FERMER</button>
+  </div>
+</div>
+
+<script>
+// ─── EMOJIS ─────────────────────────────────────────────────────
+const PROJECT_EMOJIS = ['🔧','🏠','🚗','🏍️','💻','🎨','📦','🌿','⚡','🛠️','🚿','🛋️','🍳','🛏️','🏗️','🎯','💰','🎵','📸','🏋️','🚲','⛵','✈️','🔑','🧰','🪴','🧱','🔌'];
+const SECTION_EMOJIS = ['📋','🔧','⚡','🎨','🛒','📦','🪛','🔩','💧','🪟','🚪','💡','🧰','🛢️','🪣','📏','🔑','🛡️','🔋','🧱','🪜','🗂️','📌','🏷️'];
+
+let selectedProjectEmoji = '🔧';
+let selectedSectionEmoji = '📋';
+let selectedPrio = 'med';
+let currentFilter = 'all';
+let currentProjectId = null;
+let editingItemId = null;
+let editingSectionId = null;
+let editingProjectId = null;
+
+// ─── STATE ───────────────────────────────────────────────────────
+let state = JSON.parse(localStorage.getItem('projets_v1') || 'null') || { projects: [] };
+function save() { localStorage.setItem('projets_v1', JSON.stringify(state)); }
+function uid()  { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ─── NAVIGATION ─────────────────────────────────────────────────
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goBack() { showView('view-projects'); renderProjects(); }
+
+function openProject(id) {
+  currentProjectId = id;
+  currentFilter = 'all';
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  document.querySelector('#view-detail .filter-tab').classList.add('active');
+  showView('view-detail');
+  renderDetail();
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(el =>
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); })
+);
+
+function buildEmojiPicker(containerId, emojis, current, onPick) {
+  const el = document.getElementById(containerId);
+  el.dataset.selected = current;
+  el.innerHTML = emojis.map(em => `
+    <button class="emoji-btn ${em === current ? 'selected' : ''}"
+      onclick="(function(btn,em){
+        document.querySelectorAll('#${containerId} .emoji-btn').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('${containerId}').dataset.selected = em;
+      })(this,'${em}')">${em}</button>
+  `).join('');
+}
+
+// ─── PROJECTS ────────────────────────────────────────────────────
+function openNewProject() {
+  editingProjectId = null;
+  document.getElementById('mp-title').textContent = 'NOUVEAU PROJET';
+  document.getElementById('mp-name').value = '';
+  document.getElementById('mp-desc').value = '';
+  selectedProjectEmoji = '🔧';
+  buildEmojiPicker('mp-emoji-picker', PROJECT_EMOJIS, selectedProjectEmoji, e => selectedProjectEmoji = e);
+  document.getElementById('modal-project').classList.add('open');
+  setTimeout(() => document.getElementById('mp-name').focus(), 80);
+}
+
+function saveProject() {
+  const name = document.getElementById('mp-name').value.trim();
+  if (!name) { document.getElementById('mp-name').focus(); return; }
+  const emoji = document.getElementById('mp-emoji-picker').dataset.selected || '🔧';
+  const desc  = document.getElementById('mp-desc').value.trim();
+  if (editingProjectId) {
+    const p = state.projects.find(p => p.id === editingProjectId);
+    p.name = name; p.desc = desc; p.emoji = emoji;
+  } else {
+    state.projects.unshift({ id: uid(), name, desc, emoji, sections: [], createdAt: Date.now(), completedAt: null });
+  }
+  save(); closeModal('modal-project'); renderProjects();
+}
+
+function editProject(id, e) {
+  e.stopPropagation();
+  editingProjectId = id;
+  const p = state.projects.find(p => p.id === id);
+  document.getElementById('mp-title').textContent = 'MODIFIER LE PROJET';
+  document.getElementById('mp-name').value = p.name;
+  document.getElementById('mp-desc').value = p.desc || '';
+  selectedProjectEmoji = p.emoji;
+  buildEmojiPicker('mp-emoji-picker', PROJECT_EMOJIS, p.emoji, em => selectedProjectEmoji = em);
+  document.getElementById('modal-project').classList.add('open');
+  setTimeout(() => document.getElementById('mp-name').focus(), 80);
+}
+
+function deleteProject(id, e) {
+  e.stopPropagation();
+  const p = state.projects.find(p => p.id === id);
+  const total = p.sections.reduce((s,sec) => s + sec.items.length, 0);
+  if (!confirm(`Supprimer « ${p.name} »${total ? ` et ses ${total} article(s)` : ''} ?`)) return;
+  state.projects = state.projects.filter(p => p.id !== id);
+  save(); renderProjects();
+}
+
+function renderProjects() {
+  const grid = document.getElementById('projects-grid');
+  const n = state.projects.length;
+  document.getElementById('proj-subtitle').textContent = n + ' PROJET' + (n > 1 ? 'S' : '');
+
+  if (!n) {
+    grid.innerHTML = `<div class="empty-projects" style="grid-column:1/-1"><div class="big">📋</div>AUCUN PROJET<br>COMMENCEZ PAR EN CRÉER UN</div>`;
+    return;
+  }
+  grid.innerHTML = state.projects.map(p => {
+    const allItems = p.sections.flatMap(s => s.items);
+    const done = allItems.filter(i => i.done).length;
+    const total = allItems.length;
+    const pct = total ? Math.round(done/total*100) : 0;
+    const budget = allItems.reduce((s,i) => s + i.qty * i.price, 0);
+    return `
+      <div class="project-card" onclick="openProject('${p.id}')">
+        <div class="project-card-actions" onclick="event.stopPropagation()">
+          <button class="btn-icon" onclick="editProject('${p.id}',event)" title="Modifier">✏️</button>
+          <button class="btn-icon" onclick="deleteProject('${p.id}',event)" title="Supprimer">🗑️</button>
+        </div>
+        <div class="project-card-top">
+          <span class="project-emoji">${p.emoji}</span>
+          <div class="project-info">
+            <div class="project-name">${esc(p.name)}</div>
+            ${p.desc ? `<div class="project-desc">${esc(p.desc)}</div>` : ''}
+          </div>
+        </div>
+        <div class="project-stats">
+          <div class="stat-pill"><span class="val">${p.sections.length}</span><span class="lbl">SECTION${p.sections.length!==1?'S':''}</span></div>
+          <div class="stat-pill"><span class="val">${done}/${total}</span><span class="lbl">ARTICLES</span></div>
+          ${budget > 0 ? `<div class="stat-pill"><span class="val">${fmt(budget)}</span><span class="lbl">BUDGET</span></div>` : ''}
+        </div>
+        <div class="project-progress-bar"><div class="project-progress-fill" style="width:${pct}%"></div></div>
+      </div>`;
+  }).join('');
+}
+
+// ─── SECTIONS ────────────────────────────────────────────────────
+function openSectionModal(sectionId = null) {
+  editingSectionId = sectionId;
+  if (sectionId) {
+    const proj = state.projects.find(p => p.id === currentProjectId);
+    const sec = proj.sections.find(s => s.id === sectionId);
+    document.getElementById('ms-name').value = sec.name;
+    selectedSectionEmoji = sec.icon;
+  } else {
+    document.getElementById('ms-name').value = '';
+    selectedSectionEmoji = '📋';
+  }
+  buildEmojiPicker('ms-emoji-picker', SECTION_EMOJIS, selectedSectionEmoji, em => selectedSectionEmoji = em);
+  document.getElementById('modal-section').classList.add('open');
+  setTimeout(() => document.getElementById('ms-name').focus(), 80);
+}
+
+function saveSection() {
+  const name = document.getElementById('ms-name').value.trim();
+  if (!name) { document.getElementById('ms-name').focus(); return; }
+  const icon = document.getElementById('ms-emoji-picker').dataset.selected || '📋';
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  if (editingSectionId) {
+    const sec = proj.sections.find(s => s.id === editingSectionId);
+    sec.name = name; sec.icon = icon;
+  } else {
+    proj.sections.push({ id: uid(), name, icon, collapsed: false, items: [] });
+  }
+  save(); closeModal('modal-section'); renderDetail();
+}
+
+function deleteSection(sectionId) {
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  const sec = proj.sections.find(s => s.id === sectionId);
+  if (sec.items.length && !confirm(`Supprimer « ${sec.name} » et ses ${sec.items.length} article(s) ?`)) return;
+  proj.sections = proj.sections.filter(s => s.id !== sectionId);
+  save(); renderDetail();
+}
+
+function toggleSection(sectionId) {
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  const sec = proj.sections.find(s => s.id === sectionId);
+  sec.collapsed = !sec.collapsed;
+  save(); renderDetail();
+}
+
+// ─── ITEMS ───────────────────────────────────────────────────────
+function openItemModal(sectionId, itemId = null) {
+  editingSectionId = sectionId;
+  editingItemId = itemId;
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  const sec = proj.sections.find(s => s.id === sectionId);
+  const item = itemId ? sec.items.find(i => i.id === itemId) : null;
+  document.getElementById('mi-title').textContent = item ? "MODIFIER L'ARTICLE" : 'NOUVEL ARTICLE';
+  document.getElementById('mi-name').value  = item ? item.name  : '';
+  document.getElementById('mi-url').value   = item ? (item.url   || '') : '';
+  document.getElementById('mi-note').value  = item ? (item.note  || '') : '';
+  document.getElementById('mi-qty').value   = item ? item.qty    : 1;
+  document.getElementById('mi-price').value = item ? (item.price || '') : '';
+  document.getElementById('fetch-status').textContent = '';
+  selectPrio(item ? (item.prio || 'med') : 'med');
+  updatePreview();
+  document.getElementById('modal-item').classList.add('open');
+  setTimeout(() => document.getElementById('mi-name').focus(), 80);
+}
+
+function saveItem() {
+  const name = document.getElementById('mi-name').value.trim();
+  if (!name) { document.getElementById('mi-name').focus(); return; }
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  const sec  = proj.sections.find(s => s.id === editingSectionId);
+  const qty   = Math.max(1, parseInt(document.getElementById('mi-qty').value) || 1);
+  const price = parseFloat(document.getElementById('mi-price').value) || 0;
+  const data  = {
+    name, qty, price,
+    url:  document.getElementById('mi-url').value.trim(),
+    note: document.getElementById('mi-note').value.trim(),
+    prio: selectedPrio,
+  };
+  if (editingItemId) {
+    const it = sec.items.find(i => i.id === editingItemId);
+    const wasDone = it.done;
+    Object.assign(it, data); it.done = wasDone;
+  } else {
+    sec.items.push({ id: uid(), ...data, done: false });
+  }
+  save(); closeModal('modal-item'); renderDetail();
+}
+
+function toggleItem(sectionId, itemId) {
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  const sec  = proj.sections.find(s => s.id === sectionId);
+  const item = sec.items.find(i => i.id === itemId);
+  item.done = !item.done;
+
+  // Vérifier si le projet est maintenant 100% terminé
+  const allItems = proj.sections.flatMap(s => s.items);
+  const allDone = allItems.length > 0 && allItems.every(i => i.done);
+  if (allDone && !proj.completedAt) {
+    proj.completedAt = Date.now();
+    save(); renderDetail();
+    setTimeout(() => showCompletion(proj), 400);
+  } else {
+    if (!allDone) proj.completedAt = null;
+    save(); renderDetail();
+  }
+}
+
+function deleteItem(sectionId, itemId) {
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  const sec  = proj.sections.find(s => s.id === sectionId);
+  sec.items = sec.items.filter(i => i.id !== itemId);
+  save(); renderDetail();
+}
+
+function quickAddItem(e, sectionId, input) {
+  if (e.key !== 'Enter') return;
+  const name = input.value.trim();
+  if (!name) return;
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  const sec  = proj.sections.find(s => s.id === sectionId);
+  sec.items.push({ id: uid(), name, qty: 1, price: 0, url: '', note: '', prio: 'med', done: false });
+  input.value = '';
+  save(); renderDetail();
+}
+
+// ─── RENDER DETAIL ───────────────────────────────────────────────
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('#view-detail .filter-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderDetail();
+}
+
+function renderDetail() {
+  const proj = state.projects.find(p => p.id === currentProjectId);
+  if (!proj) return;
+
+  const allItems = proj.sections.flatMap(s => s.items);
+  const done  = allItems.filter(i => i.done).length;
+  const total = allItems.length;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  const budget = allItems.reduce((s,i) => s + i.qty * i.price, 0);
+
+  document.getElementById('d-emoji').textContent = proj.emoji;
+  document.getElementById('d-name').textContent  = proj.name;
+  document.getElementById('d-budget').textContent = fmt(budget);
+  document.getElementById('d-progress').textContent = done + '/' + total + ' ARTICLES';
+  document.getElementById('d-pbar').style.width = pct + '%';
+
+  const container = document.getElementById('sections-container');
+
+  if (!proj.sections.length) {
+    container.innerHTML = `<div style="text-align:center;padding:60px 20px;font-family:'DM Mono',monospace;color:var(--muted);font-size:0.68rem;letter-spacing:2px;">AUCUNE SECTION<br><br>AJOUTEZ UNE SECTION POUR ORGANISER VOS ARTICLES</div>`;
+    return;
+  }
+
+  container.innerHTML = proj.sections.map(sec => {
+    let items = sec.items;
+    if (currentFilter === 'todo') items = items.filter(i => !i.done);
+    if (currentFilter === 'done') items = items.filter(i => i.done);
+
+    const secDone  = sec.items.filter(i => i.done).length;
+    const secTotal = sec.items.length;
+    const secPct   = secTotal ? Math.round(secDone/secTotal*100) : 0;
+    const secCost  = sec.items.reduce((s,i) => s + i.qty * i.price, 0);
+
+    const itemsHTML = items.length ? items.map(it => {
+      const lineTotal = it.qty * it.price;
+      const prioLabel = { high:'URGENT', med:'NORMAL', low:'+ TARD' }[it.prio||'med'];
+      const prioClass = { high:'prio-high', med:'prio-med', low:'prio-low' }[it.prio||'med'];
+      const qtyStr = it.qty > 1
+        ? `${it.qty} × ${it.price > 0 ? it.price.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+'€' : '?'}`
+        : (it.price > 0 ? it.price.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+'€/u' : '');
+      return `
+        <div class="item-row">
+          <div class="item-check ${it.done?'checked':''}" onclick="toggleItem('${sec.id}','${it.id}')"></div>
+          <div class="item-content">
+            <div class="item-name ${it.done?'done':''}">${esc(it.name)}</div>
+            <div class="item-sub">
+              ${qtyStr ? `<span class="item-qty">${qtyStr}</span>` : ''}
+              <span class="prio-tag ${prioClass}">${prioLabel}</span>
+            </div>
+            ${it.note ? `<div class="item-note">${esc(it.note)}</div>` : ''}
+            ${it.url  ? `<a class="item-link" href="${esc(it.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              VOIR L'ARTICLE</a>` : ''}
+          </div>
+          <div class="item-total ${lineTotal===0?'zero':''}">${lineTotal > 0 ? fmt(lineTotal) : '—'}</div>
+          <div class="item-actions">
+            <button class="btn-icon" onclick="openItemModal('${sec.id}','${it.id}')">✏️</button>
+            <button class="btn-icon" onclick="deleteItem('${sec.id}','${it.id}')">🗑️</button>
+          </div>
+        </div>`;
+    }).join('') : `<div class="empty-section">AUCUN ARTICLE${currentFilter==='done'?' TERMINÉ':currentFilter==='todo'?' EN ATTENTE':''}</div>`;
+
+    const totalRow = secTotal > 0 ? `
+      <div class="section-total-row">
+        <span class="section-total-label">TOTAL SECTION</span>
+        <span class="section-total-val">${secCost > 0 ? fmt(secCost) : '0,00 €'}</span>
+      </div>` : '';
+
+    return `
+      <div class="section-card ${sec.collapsed?'collapsed':''}" id="sec-${sec.id}">
+        <div class="section-header" onclick="toggleSection('${sec.id}')">
+          <span class="section-icon">${sec.icon}</span>
+          <span class="section-name">${esc(sec.name)}</span>
+          <div class="section-meta">
+            <span>${secDone}/${secTotal}</span>
+            <div class="section-prog-mini"><div class="section-prog-fill" style="width:${secPct}%"></div></div>
+          </div>
+          ${secCost > 0 ? `<span class="section-cost">${fmt(secCost)}</span>` : ''}
+          <div onclick="event.stopPropagation()">
+            <button class="btn-icon" onclick="openSectionModal('${sec.id}')" title="Modifier section" style="font-size:.75rem">✏️</button>
+            <button class="btn-del-section" onclick="deleteSection('${sec.id}')" title="Supprimer section">🗑️</button>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+        <div class="item-list">${itemsHTML}</div>
+        ${totalRow}
+        <div class="add-item-row">
+          <input class="quick-input" placeholder="Ajouter rapidement (Entrée)…" onkeydown="quickAddItem(event,'${sec.id}',this)" />
+          <button class="btn-detail" onclick="openItemModal('${sec.id}')">+ DÉTAIL</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ─── ITEM MODAL HELPERS ──────────────────────────────────────────
+function selectPrio(p) {
+  selectedPrio = p;
+  ['high','med','low'].forEach(x => {
+    document.getElementById('prio-'+x).className = 'prio-btn' + (x===p ? ' sel-'+x : '');
+  });
+}
+function updatePreview() {
+  const qty   = parseFloat(document.getElementById('mi-qty').value)   || 0;
+  const price = parseFloat(document.getElementById('mi-price').value) || 0;
+  const t = qty * price;
+  document.getElementById('preview-total').textContent = t > 0 ? fmt(t) : '—';
+}
+
+// ─── FETCH PRODUIT ───────────────────────────────────────────────
+async function fetchProduct() {
+  const url = document.getElementById('mi-url').value.trim();
+  const status = document.getElementById('fetch-status');
+  const btn = document.getElementById('btn-fetch');
+  if (!url) { setStatus('⚠ COLLE D\'ABORD UNE URL', 'var(--red)'); return; }
+  btn.textContent = '…'; btn.style.opacity='.5'; btn.disabled=true;
+  setStatus('RÉCUPÉRATION EN COURS…', 'var(--muted)');
+  try {
+    const res = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(url));
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const html = data.contents || '';
+    if (!html) throw new Error();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+
+    let title = '';
+    const ogTitle = doc.querySelector('meta[property="og:title"]');
+    const twTitle = doc.querySelector('meta[name="twitter:title"]');
+    if (ogTitle) title = ogTitle.getAttribute('content') || '';
+    else if (twTitle) title = twTitle.getAttribute('content') || '';
+    else title = (doc.querySelector('h1')?.textContent || doc.title || '').trim();
+    title = title.split(/\s*[|–—\-]\s*/)[0].trim();
+
+    let price = 0;
+    for (const s of doc.querySelectorAll('script[type="application/ld+json"]')) {
+      try {
+        const j = JSON.parse(s.textContent);
+        const items = Array.isArray(j) ? j : [j];
+        for (const item of items) {
+          const p = item?.offers?.price || item?.offers?.[0]?.price || item?.price;
+          if (p) { price = parseFloat(String(p).replace(',','.')); break; }
+        }
+        if (price) break;
+      } catch(e) {}
+    }
+    if (!price) {
+      const m = doc.querySelector('meta[property="product:price:amount"],meta[name="product:price:amount"],meta[property="og:price:amount"]');
+      if (m) price = parseFloat(m.getAttribute('content') || '0');
+    }
+    if (!price) {
+      const patterns = [/"price":\s*"?(\d+[,.]\d{2})"?/i, /(\d{1,4}[,.]\d{2})\s*€/];
+      for (const pat of patterns) {
+        const m = html.match(pat);
+        if (m) { price = parseFloat(m[1].replace(',','.')); if (price>0) break; }
+      }
+    }
+
+    let filled = [];
+    if (title && !document.getElementById('mi-name').value.trim()) {
+      document.getElementById('mi-name').value = title; filled.push('désignation');
+    }
+    if (price > 0 && !document.getElementById('mi-price').value) {
+      document.getElementById('mi-price').value = price.toFixed(2); updatePreview(); filled.push('prix');
+    }
+    setStatus(filled.length ? '✓ ' + filled.join(' + ').toUpperCase() + ' REMPLI(S)' : 'PAGE LUE — INFOS NON TROUVÉES', filled.length ? 'var(--green)' : 'var(--muted)');
+  } catch(e) {
+    setStatus('✗ SITE BLOQUÉ — REMPLIS MANUELLEMENT', 'var(--red)');
+  } finally {
+    btn.textContent = '🔍 AUTO'; btn.style.opacity='1'; btn.disabled=false;
+  }
+}
+function setStatus(msg, color) {
+  const el = document.getElementById('fetch-status');
+  el.textContent = msg; el.style.color = color;
+}
+
+
+// ─── CONFETTIS ───────────────────────────────────────────────────
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const COLORS = ['#f5a623','#e8472a','#4caf50','#2196f3','#e91e63','#fff176','#ffffff'];
+  const pieces = Array.from({length:120}, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 200,
+    r: 4 + Math.random() * 6,
+    d: 1.5 + Math.random() * 3,
+    color: COLORS[Math.floor(Math.random()*COLORS.length)],
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.15,
+    drift: (Math.random() - 0.5) * 1.5,
+    shape: Math.random() > 0.5 ? 'rect' : 'circle',
+  }));
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, 1 - frame / 180);
+      if (p.shape === 'rect') ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+      else { ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill(); }
+      ctx.restore();
+      p.y += p.d; p.x += p.drift; p.angle += p.spin;
+    });
+    frame++;
+    if (frame < 220) requestAnimationFrame(draw);
+    else { ctx.clearRect(0,0,canvas.width,canvas.height); }
+  }
+  draw();
+}
+
+// ─── RÉCAP PROJET TERMINÉ ────────────────────────────────────────
+function showCompletion(proj) {
+  launchConfetti();
+  const allItems = proj.sections.flatMap(s => s.items);
+  const budget = allItems.reduce((s,i) => s + i.qty * i.price, 0);
+  const createdAt = proj.createdAt || Date.now();
+  const completedAt = proj.completedAt || Date.now();
+  const diffMs = completedAt - createdAt;
+  const diffDays = Math.floor(diffMs / 86400000);
+  const diffH = Math.floor((diffMs % 86400000) / 3600000);
+
+  let duree = '';
+  if (diffDays === 0 && diffH === 0) duree = "Aujourd'hui";
+  else if (diffDays === 0) duree = diffH + 'h';
+  else if (diffDays < 7) duree = diffDays + 'j ' + (diffH > 0 ? diffH+'h' : '');
+  else if (diffDays < 30) duree = Math.floor(diffDays/7) + ' sem.';
+  else if (diffDays < 365) duree = Math.floor(diffDays/30) + ' mois';
+  else duree = (diffDays/365).toFixed(1).replace('.',',') + ' ans';
+
+  document.getElementById('rc-project-name').textContent = proj.emoji + ' ' + proj.name.toUpperCase();
+  document.getElementById('rc-duration').textContent = duree.trim() || '< 1h';
+  document.getElementById('rc-articles').textContent = allItems.length;
+  document.getElementById('rc-budget').textContent = budget > 0 ? fmt(budget) : '—';
+  document.getElementById('rc-sections').textContent = proj.sections.length;
+
+  document.getElementById('rc-sections-list').innerHTML = proj.sections.map(sec => {
+    const cost = sec.items.reduce((s,i) => s + i.qty * i.price, 0);
+    return `<div class="recap-section-row">
+      <span class="recap-section-name">${sec.icon} ${esc(sec.name)}</span>
+      <span class="recap-section-cost">${cost > 0 ? fmt(cost) : '—'}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('modal-complete').classList.add('open');
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────
+function fmt(n) {
+  return n.toLocaleString('fr-FR', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' €';
+}
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── KEYBOARD ────────────────────────────────────────────────────
+document.getElementById('mp-name').addEventListener('keydown', e => { if(e.key==='Enter') saveProject(); });
+document.getElementById('ms-name').addEventListener('keydown', e => { if(e.key==='Enter') saveSection(); });
+document.getElementById('mi-name').addEventListener('keydown', e => { if(e.key==='Enter') saveItem(); });
+
+// ─── INIT ─────────────────────────────────────────────────────────
+renderProjects();
+</script>
+</body>
+</html>
